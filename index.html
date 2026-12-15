@@ -1510,8 +1510,8 @@ function TplCell({activeWeek,dow,block,assignees,weekTemplate,activePickerKey,se
     <div className="block-cell" style={{position:"relative"}}>
       <button ref={btnRef} className="assign-btn"
         style={{background:a.bg,color:a.fg,minHeight:30,fontSize:".7rem"}}
-        onClick={openPicker} title={holidayCleared?tr("School holiday — no school"):undefined}>
-        <span className="assign-label">{holidayCleared?"🏖":a.label}</span>
+        onClick={openPicker}>
+        <span className="assign-label">{a.label}</span>
       </button>
       {activePickerKey===cellKey&&btnRect&&(
         <>
