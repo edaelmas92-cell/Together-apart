@@ -4,8 +4,8 @@
   "description": "Co-parenting calendar",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8f5f0",
-  "theme_color": "#7c6b9e",
+  "background_color": "#f7f1ea",
+  "theme_color": "#234e4a",
   "orientation": "portrait-primary",
   "icons": [
     {
