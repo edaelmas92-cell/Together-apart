@@ -1,4 +1,4 @@
-const CACHE = "ta-v9-4";
+const CACHE = "ta-v9-5";
 const ASSETS = ["/", "/index.html", "/manifest.json"];
 
 self.addEventListener("install", e => {

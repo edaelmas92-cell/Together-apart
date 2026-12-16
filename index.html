@@ -198,6 +198,12 @@ button{font-family:'DM Sans',sans-serif}
 .icon-pop-wrap{position:relative}
 .icon-pop{position:absolute;top:40px;left:0;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-lg);padding:8px;display:grid;grid-template-columns:repeat(6,32px);gap:4px}
 .icon-pick-row{display:flex;gap:5px;flex-wrap:wrap}
+.icon-none{font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;color:var(--text-muted)}
+.color-pick{width:34px;height:34px;border-radius:50%;border:2px solid;cursor:pointer;flex-shrink:0;padding:0}
+.color-pop{right:0;left:auto;grid-template-columns:repeat(4,36px)!important;gap:8px!important}
+.color-opt{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.12);cursor:pointer;font-weight:700;font-size:.9rem;padding:0}
+.color-opt.sel{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--accent)}
+.tbl-lock{width:28px;text-align:center;font-size:.8rem;opacity:.5;flex-shrink:0}
 /* ── Undo toast ── */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;background:#332e28;color:#fff;padding:10px 14px;border-radius:var(--r-md);box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:14px;font-size:.82rem;max-width:calc(100vw - 32px)}
 .toast button{background:none;border:none;color:#f0c890;font-weight:600;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;padding:0}
@@ -536,7 +542,8 @@ const {useState,useCallback,useRef,useEffect,useMemo,Fragment}=React;
 const MONTH_NAMES=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DAY_NAMES_SHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAY_NAMES_FULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const BLOCK_ICONS_OPTS=["🌅","🌤","☀️","🍽️","🌆","🌙","🎒","🏠","⭐","🎯","🏥","🏫","🚗","🎨"];
+const BLOCK_ICONS_OPTS=["🌅","🌤","☀️","🍽️","🌆","🌙","🎒","🏠","⭐","🎯","🏥","🏫","🚗","🎨","🛏️","🚌","⚽","🍳","🎵","📚","🛁","🧸","🏊","🎹"];
+const PERSON_ICONS=["👩","👨","🧑","👵","👴","👧","👦","👶","🧑‍🍼","🏫","🎒","🏠","⚽","🎨","🏥","🐶","⭐","❤️"];
 // Okabe-Ito based: distinguishable with colour-blindness; every person also shows a name/initial
 const PALETTE=[
   {bg:"#cc79a7",fg:"#1f1f1f"},{bg:"#56b4e9",fg:"#10263a"},
@@ -545,6 +552,10 @@ const PALETTE=[
   {bg:"#666666",fg:"#ffffff"},{bg:"#8b5a2b",fg:"#ffffff"},
   {bg:"#b7d4ea",fg:"#163a57"},{bg:"#f3c9a1",fg:"#5a3410"},
 ];
+// v9.3: colours a person can choose (the parents' and School's own colours + the colour-blind-safe palette)
+function personColors(){const seen=new Set(),out=[];[DEFAULT_ASSIGNEES.mommy,DEFAULT_ASSIGNEES.daddy,DEFAULT_ASSIGNEES.school,...PALETTE].forEach(c=>{const k=String(c.bg).toLowerCase();if(!seen.has(k)){seen.add(k);out.push({bg:c.bg,fg:c.fg})}});return out}
+// v9.3: a person's name with their icon in front (the name itself is still translated)
+function PName({a}){if(!a)return null;return <>{a.icon?a.icon+" ":null}{a.label}</>}
 /* ═══════════════════════════════════════════════
    HOLIDAY CALENDARS
 ═══════════════════════════════════════════════ */
@@ -834,7 +845,7 @@ function AssigneePicker({value,assignees,onSelect,onAddNew,onClose,anchorRect}){
             <div key={a.id} className={`picker-item${a.id===value?" active":""}`}
               onClick={()=>{onSelect(a.id);onClose()}}>
               <span className="p-swatch" style={{background:a.bg,border:`1px solid ${a.fg}44`}}/>
-              {a.label}
+              <PName a={a}/>
             </div>
           ))}
           <div className="picker-sep"/>
@@ -928,7 +939,7 @@ function BlockCell({dateStr,blockId,blockLabel,assignees,weekTemplate,overrides,
         className={`assign-btn${isTemplate?" is-template":""}${isOverride?" is-override":""}`}
         style={{background:a.bg,color:a.fg,borderColor:isTemplate?a.fg+"66":"transparent",cursor:readOnly?"default":undefined}}
         onClick={openPicker} title={holidayCleared?tr("School holiday — no school"):undefined}>
-        <span className="assign-label">{holidayCleared?"🏖":a.label}</span>
+        <span className="assign-label">{holidayCleared?"🏖":<PName a={a}/>}</span>
         <span className="assign-icons">
           {note&&<span className="note-dot" title={note}/>}
           {(!readOnly||note)&&(
@@ -1127,7 +1138,7 @@ function MonthSummary({year,month,timeBlocks,assignees,weekTemplate,overrides,an
           if(!a)return null;
           return(
             <span key={id} className="s-chip" style={{background:a.bg,color:a.fg}}>
-              {a.label} · {n}{total?` (${Math.round(n/total*100)}%)`:""}
+              <PName a={a}/> · {n}{total?` (${Math.round(n/total*100)}%)`:""}
             </span>
           );
         })}
@@ -1302,7 +1313,7 @@ function WeekCell({dStr,blockId,blockLabel,assignees,weekTemplate,overrides,week
       <button ref={btnRef} className="week-cell-btn"
         style={{background:a.bg,color:a.fg}}
         onClick={openPicker}>
-        {a.label}
+        <PName a={a}/>
         {note&&<span style={{marginLeft:3,fontSize:".55rem"}}>📝</span>}
       </button>
       {activePickerKey===cellKey&&btnRect&&(
@@ -1514,7 +1525,7 @@ function TplCell({activeWeek,dow,block,assignees,weekTemplate,activePickerKey,se
       <button ref={btnRef} className="assign-btn"
         style={{background:a.bg,color:a.fg,minHeight:30,fontSize:".7rem"}}
         onClick={openPicker}>
-        <span className="assign-label">{a.label}</span>
+        <span className="assign-label"><PName a={a}/></span>
       </button>
       {activePickerKey===cellKey&&btnRect&&(
         <>
@@ -1587,16 +1598,18 @@ function TemplateEditor({timeBlocks,assignees,weekTemplate,setWeekTemplate,year,
 /* ═══════════════════════════════════════════════
    TIME BLOCKS EDITOR
 ═══════════════════════════════════════════════ */
-function IconPicker({value,onChange}){
+function IconPicker({value,onChange,options,noneLabel}){
+  const opts=options||BLOCK_ICONS_OPTS;
   const [open,setOpen]=useState(false);
   const ref=useRef(null);
   useOutsideClick(ref,()=>setOpen(false));
   return(
     <div className="icon-pop-wrap" ref={ref}>
-      <button type="button" className="icon-pick" title="Change icon" onClick={()=>setOpen(o=>!o)}>{value}</button>
+      <button type="button" className="icon-pick" title="Change icon" onClick={()=>setOpen(o=>!o)}>{value||<span className="icon-none">{noneLabel||"·"}</span>}</button>
       {open&&(
         <div className="icon-pop">
-          {BLOCK_ICONS_OPTS.map(ic=>(
+          {noneLabel!=null&&<div className={`icon-opt${!value?" sel":""}`} title="No icon (show first letter)" onClick={()=>{onChange("");setOpen(false)}}><span className="icon-none">{noneLabel}</span></div>}
+          {opts.map(ic=>(
             <div key={ic} className={`icon-opt${ic===value?" sel":""}`} onClick={()=>{onChange(ic);setOpen(false)}}>{ic}</div>
           ))}
         </div>
@@ -1638,7 +1651,7 @@ function TimeBlocksEditor({timeBlocks,setTimeBlocks,notify}){
   }
   return(
     <div className="card">
-      <div className="section-head"><div className="section-title">Time Blocks</div><div className="section-sub">Use ▲▼ (or drag on desktop) to reorder · tap the icon to change it · edit the name inline.</div></div>
+      <div className="section-head"><div className="section-title">Time Blocks</div><div className="section-sub">Tap the icon to change it, tap the name to rename it. Use ▲▼ (or drag on desktop) to reorder.</div></div>
       <div className="section-body">
         {timeBlocks.map((b,i)=>(
           <div key={b.id} className={`tbl-row${dragOver===i?" drag-over":""}`}
@@ -1666,14 +1679,35 @@ function TimeBlocksEditor({timeBlocks,setTimeBlocks,notify}){
 /* ═══════════════════════════════════════════════
    ASSIGNEES EDITOR
 ═══════════════════════════════════════════════ */
+function ColorPicker({value,onChange}){
+  const [open,setOpen]=useState(false);
+  const ref=useRef(null);
+  useOutsideClick(ref,()=>setOpen(false));
+  const cols=personColors();
+  return(
+    <div className="icon-pop-wrap" ref={ref}>
+      <button type="button" className="color-pick" title="Change colour" aria-label="Change colour" style={{background:value.bg,borderColor:value.fg+"55"}} onClick={()=>setOpen(o=>!o)}/>
+      {open&&(
+        <div className="icon-pop color-pop">
+          {cols.map(c=>(
+            <button type="button" key={c.bg} className={`color-opt${String(c.bg).toLowerCase()===String(value.bg).toLowerCase()?" sel":""}`} style={{background:c.bg,color:c.fg}} onClick={()=>{onChange(c);setOpen(false)}}>{String(c.bg).toLowerCase()===String(value.bg).toLowerCase()?"✓":""}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 function AssigneesEditor({assignees,setAssignees,notify}){
   const [newLabel,setNewLabel]=useState("");
-  const [newPal,setNewPal]=useState(0);
+  const [newCol,setNewCol]=useState(PALETTE[0]);
+  const [newIcon,setNewIcon]=useState("");
   function addAssignee(){
     if(!newLabel.trim())return;
     const id="c_"+Date.now();
-    setAssignees(prev=>({...prev,[id]:{id,label:newLabel.trim(),...PALETTE[newPal],builtIn:false}}));
-    setNewLabel("");
+    const a={id,label:newLabel.trim(),bg:newCol.bg,fg:newCol.fg,builtIn:false};
+    if(newIcon)a.icon=newIcon;
+    setAssignees(prev=>({...prev,[id]:a}));
+    setNewLabel("");setNewIcon("");
   }
   function removeAssignee(id){
     const before=assignees;
@@ -1681,35 +1715,29 @@ function AssigneesEditor({assignees,setAssignees,notify}){
     setAssignees(prev=>{const n={...prev};delete n[id];return n});
     notify(`“${a?a.label:"Person"}” removed`,()=>setAssignees(before));
   }
-  function updateLabel(id,val){setAssignees(prev=>({...prev,[id]:{...prev[id],label:val}}))}
-  const custom=Object.values(assignees).filter(a=>!a.builtIn);
-  const builtin=Object.values(assignees).filter(a=>a.builtIn);
+  function update(id,patch){setAssignees(prev=>({...prev,[id]:{...prev[id],...patch}}))}
+  function fixEmpty(a){if(!String(a.label||"").trim())update(a.id,{label:(DEFAULT_ASSIGNEES[a.id]&&DEFAULT_ASSIGNEES[a.id].label)||"Person"})}
+  const people=Object.values(assignees).filter(a=>a.id!=="none");
+  const byBg={};people.forEach(a=>{const k=String(a.bg).toLowerCase();byBg[k]=(byBg[k]||0)+1});
+  const dup=Object.values(byBg).some(n=>n>1);
   return(
     <div className="card">
-      <div className="section-head"><div className="section-title">People</div><div className="section-sub">Built-in people are always available. Add custom people (grandparents, etc.).</div></div>
+      <div className="section-head"><div className="section-title">People</div><div className="section-sub">Rename anyone, and tap the icon or colour circle to change it. The built-in people (the parents and School) can't be removed.</div></div>
       <div className="section-body">
-        <div style={{marginBottom:10}}>
-          {builtin.map(a=>(
-            <div key={a.id} className="tbl-row" style={{opacity:.75,padding:"10px 12px"}}>
-              <span style={{background:a.bg,border:`1px solid ${a.fg}44`,width:16,height:16,borderRadius:"50%",display:"inline-block",flexShrink:0}}/>
-              <span style={{fontSize:".88rem",fontWeight:500,flex:1}}>{a.label}</span>
-              <span style={{fontSize:".7rem",color:"var(--text-muted)"}}>built-in</span>
-            </div>
-          ))}
-        </div>
-        {custom.map(a=>(
+        {people.map(a=>(
           <div key={a.id} className="tbl-row">
-            <span style={{background:a.bg,border:`1px solid ${a.fg}44`,width:16,height:16,borderRadius:"50%",display:"inline-block",flexShrink:0,marginLeft:2}}/>
-            <input className="tbl-label-input" value={a.label} onChange={e=>updateLabel(a.id,e.target.value)}/>
-            <button className="btn btn-danger btn-xs" title="Remove" onClick={()=>removeAssignee(a.id)}>✕</button>
+            <IconPicker value={a.icon||""} onChange={ic=>update(a.id,{icon:ic||undefined})} options={PERSON_ICONS} noneLabel={(tr(a.label||"?").trim().charAt(0)||"?").toLocaleUpperCase()}/>
+            <input className="tbl-label-input" aria-label="Name" value={tr(a.label)} onChange={e=>update(a.id,{label:e.target.value})} onBlur={()=>fixEmpty(a)}/>
+            <ColorPicker value={a} onChange={c=>update(a.id,{bg:c.bg,fg:c.fg})}/>
+            {a.builtIn?<span className="tbl-lock" title="built-in">🔒</span>:<button className="btn btn-danger btn-xs" title="Remove" onClick={()=>removeAssignee(a.id)}>✕</button>}
           </div>
         ))}
+        {dup&&<div className="v9-box" style={{marginTop:4,marginBottom:6}}>Two people have the same colour. That works, but different colours are easier to tell apart.</div>}
         <div className="tbl-add-row" style={{marginTop:10}}>
+          <IconPicker value={newIcon} onChange={setNewIcon} options={PERSON_ICONS} noneLabel={(newLabel.trim().charAt(0)||"+").toLocaleUpperCase()}/>
           <input className="tbl-label-input" placeholder="Name (e.g. Grandma)…" value={newLabel}
             onChange={e=>setNewLabel(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addAssignee()}/>
-          <div className="palette-row" style={{display:"flex",gap:4}}>
-            {PALETTE.map((p,i)=>(<div key={i} className={`pal-dot${newPal===i?" on":""}`} style={{background:p.bg,borderColor:newPal===i?p.fg:"transparent"}} onClick={()=>setNewPal(i)}/>))}
-          </div>
+          <ColorPicker value={newCol} onChange={setNewCol}/>
           <button className="btn btn-accent btn-xs" onClick={addAssignee}>Add</button>
         </div>
       </div>
@@ -1764,7 +1792,7 @@ function Legend({assignees}){
   return(
     <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
       {Object.values(assignees).filter(a=>a.id!=="none").map(a=>(
-        <span key={a.id} style={{background:a.bg,color:a.fg,fontSize:".7rem",padding:"2px 8px",borderRadius:99,border:`1px solid ${a.fg}44`}}>{a.label}</span>
+        <span key={a.id} style={{background:a.bg,color:a.fg,fontSize:".7rem",padding:"2px 8px",borderRadius:99,border:`1px solid ${a.fg}44`}}><PName a={a}/></span>
       ))}
     </div>
   );
@@ -1814,7 +1842,7 @@ function dayInfo(dStr,ctx){
   const mainId=top?top[0]:(segments.find(s=>s.id!=="none")||{}).id||"none";
   return{segments,mainId,main:ctx.assignees[mainId]||ctx.assignees.none||DEFAULT_ASSIGNEES.none};
 }
-function initialOf(a){return(a&&a.id!=="none"&&a.label?tr(a.label).trim().charAt(0).toLocaleUpperCase():"·")}
+function initialOf(a){if(a&&a.id!=="none"&&a.icon)return a.icon;return(a&&a.id!=="none"&&a.label?tr(a.label).trim().charAt(0).toLocaleUpperCase():"·")}
 function firstNameFromEmail(email){
   const p=String(email||"").split("@")[0].split(/[._\-+0-9]/)[0];
   return p?p.charAt(0).toUpperCase()+p.slice(1):"there";
@@ -2029,6 +2057,8 @@ function detectLang(){
   return"en";
 }
 let CUR_LANG=detectLang();
+// v9.3: people editor strings
+for(const [l,o] of Object.entries({"nl": {"Rename anyone, and tap the icon or colour circle to change it. The built-in people (the parents and School) can't be removed.": "Pas elke naam aan en tik op het icoon of het kleurbolletje om het te wijzigen. De vaste personen (de ouders en School) kun je niet verwijderen.", "Two people have the same colour. That works, but different colours are easier to tell apart.": "Twee personen hebben dezelfde kleur. Dat mag, maar verschillende kleuren zijn makkelijker uit elkaar te houden.", "Change colour": "Kleur wijzigen", "No icon (show first letter)": "Geen icoon (toon eerste letter)", "Name": "Naam", "Tap the icon to change it, tap the name to rename it. Use ▲▼ (or drag on desktop) to reorder.": "Tik op het icoon om het te wijzigen, tik op de naam om die aan te passen. Gebruik ▲▼ (of sleep op een computer) om de volgorde te wijzigen."}, "fr": {"Rename anyone, and tap the icon or colour circle to change it. The built-in people (the parents and School) can't be removed.": "Renommez qui vous voulez et touchez l'icône ou la pastille de couleur pour la changer. Les personnes de base (les parents et l'école) ne peuvent pas être supprimées.", "Two people have the same colour. That works, but different colours are easier to tell apart.": "Deux personnes ont la même couleur. C'est possible, mais des couleurs différentes sont plus faciles à distinguer.", "Change colour": "Changer la couleur", "No icon (show first letter)": "Pas d'icône (afficher l'initiale)", "Name": "Nom", "Tap the icon to change it, tap the name to rename it. Use ▲▼ (or drag on desktop) to reorder.": "Touchez l'icône pour la changer, touchez le nom pour le renommer. Utilisez ▲▼ (ou glissez sur ordinateur) pour réordonner."}, "de": {"Rename anyone, and tap the icon or colour circle to change it. The built-in people (the parents and School) can't be removed.": "Benenne jede Person um und tippe auf das Symbol oder den Farbpunkt, um es zu ändern. Die festen Personen (die Eltern und Schule) können nicht entfernt werden.", "Two people have the same colour. That works, but different colours are easier to tell apart.": "Zwei Personen haben dieselbe Farbe. Das geht, aber unterschiedliche Farben lassen sich leichter unterscheiden.", "Change colour": "Farbe ändern", "No icon (show first letter)": "Kein Symbol (Anfangsbuchstabe zeigen)", "Name": "Name", "Tap the icon to change it, tap the name to rename it. Use ▲▼ (or drag on desktop) to reorder.": "Tippe auf das Symbol, um es zu ändern, und auf den Namen, um ihn umzubenennen. Mit ▲▼ (oder Ziehen am Computer) änderst du die Reihenfolge."}, "tr": {"Rename anyone, and tap the icon or colour circle to change it. The built-in people (the parents and School) can't be removed.": "Herkesin adını değiştirebilirsiniz; değiştirmek için simgeye veya renk dairesine dokunun. Sabit kişiler (ebeveynler ve Okul) silinemez.", "Two people have the same colour. That works, but different colours are easier to tell apart.": "İki kişi aynı renge sahip. Bu olabilir, ama farklı renkler daha kolay ayırt edilir.", "Change colour": "Rengi değiştir", "No icon (show first letter)": "Simge yok (ilk harfi göster)", "Name": "Ad", "Tap the icon to change it, tap the name to rename it. Use ▲▼ (or drag on desktop) to reorder.": "Değiştirmek için simgeye, yeniden adlandırmak için ada dokunun. Sıralamak için ▲▼ kullanın (veya bilgisayarda sürükleyin)."}}))Object.assign(I18N[l],o);
 // v9.2: password sign-in strings
 for(const [l,o] of Object.entries({"nl": {"Email code": "Code per e-mail", "Password": "Wachtwoord", "Sign in": "Aanmelden", "Signing in…": "Aanmelden…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Nog geen wachtwoord, of vergeten? Meld je aan met een code per e-mail en stel er daarna een in bij Account & privacy.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 Tip voor iPhone: zet de app eerst op je beginscherm (Deel → Zet op beginscherm) en meld je daarna aan via het icoon. Het icoon heeft een eigen aanmelding, los van Safari.", "Set a password": "Wachtwoord instellen", "Change password": "Wachtwoord wijzigen", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Sneller aanmelden — je telefoon onthoudt het en vult het in met Face ID of je vingerafdruk", "New password": "Nieuw wachtwoord", "At least 8 characters": "Minstens 8 tekens", "Show": "Tonen", "Hide": "Verbergen", "Save password": "Wachtwoord opslaan", "Saving…": "Opslaan…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Vraagt je telefoon of hij het wachtwoord mag bewaren, tik dan op Bewaar. De volgende keer vult hij het in met Face ID of je vingerafdruk.", "Password saved. You can now also sign in with your email and password.": "Wachtwoord opgeslagen. Je kunt je nu ook aanmelden met je e-mailadres en wachtwoord.", "Wrong email or password. No password yet? Use an email code.": "Verkeerd e-mailadres of wachtwoord. Nog geen wachtwoord? Gebruik een code per e-mail.", "Use at least 8 characters.": "Gebruik minstens 8 tekens.", "That's already your password.": "Dat is al je wachtwoord.", "Your password": "Je wachtwoord"}, "fr": {"Email code": "Code par e-mail", "Password": "Mot de passe", "Sign in": "Se connecter", "Signing in…": "Connexion…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Pas encore de mot de passe, ou oublié ? Connectez-vous avec un code par e-mail, puis définissez-en un dans Compte et confidentialité.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 Astuce pour iPhone : ajoutez d'abord l'app à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis connectez-vous depuis l'icône. L'icône a sa propre connexion, distincte de Safari.", "Set a password": "Définir un mot de passe", "Change password": "Changer le mot de passe", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Connexion plus rapide — votre téléphone le retient et le remplit avec Face ID ou votre empreinte", "New password": "Nouveau mot de passe", "At least 8 characters": "Au moins 8 caractères", "Show": "Afficher", "Hide": "Masquer", "Save password": "Enregistrer le mot de passe", "Saving…": "Enregistrement…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Quand votre téléphone propose d'enregistrer le mot de passe, touchez Enregistrer. La prochaine fois, il le remplit avec Face ID ou votre empreinte.", "Password saved. You can now also sign in with your email and password.": "Mot de passe enregistré. Vous pouvez maintenant aussi vous connecter avec votre e-mail et votre mot de passe.", "Wrong email or password. No password yet? Use an email code.": "E-mail ou mot de passe incorrect. Pas encore de mot de passe ? Utilisez un code par e-mail.", "Use at least 8 characters.": "Utilisez au moins 8 caractères.", "That's already your password.": "C'est déjà votre mot de passe.", "Your password": "Votre mot de passe"}, "de": {"Email code": "Code per E-Mail", "Password": "Passwort", "Sign in": "Anmelden", "Signing in…": "Anmelden…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Noch kein Passwort oder vergessen? Melde dich mit einem Code per E-Mail an und lege dann unter Konto & Datenschutz eines fest.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 Tipp fürs iPhone: Füge die App zuerst zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm) und melde dich dann über das Symbol an. Das Symbol hat eine eigene Anmeldung, getrennt von Safari.", "Set a password": "Passwort festlegen", "Change password": "Passwort ändern", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Schneller anmelden — dein Handy merkt es sich und füllt es mit Face ID oder Fingerabdruck aus", "New password": "Neues Passwort", "At least 8 characters": "Mindestens 8 Zeichen", "Show": "Anzeigen", "Hide": "Verbergen", "Save password": "Passwort speichern", "Saving…": "Speichern…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Wenn dein Handy fragt, ob das Passwort gesichert werden soll, tippe auf Sichern. Beim nächsten Mal füllt es das Passwort mit Face ID oder Fingerabdruck aus.", "Password saved. You can now also sign in with your email and password.": "Passwort gespeichert. Du kannst dich jetzt auch mit E-Mail und Passwort anmelden.", "Wrong email or password. No password yet? Use an email code.": "Falsche E-Mail oder falsches Passwort. Noch kein Passwort? Nutze einen Code per E-Mail.", "Use at least 8 characters.": "Verwende mindestens 8 Zeichen.", "That's already your password.": "Das ist bereits dein Passwort.", "Your password": "Dein Passwort"}, "tr": {"Email code": "E-posta kodu", "Password": "Şifre", "Sign in": "Giriş yap", "Signing in…": "Giriş yapılıyor…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Henüz şifreniz yok mu, ya da unuttunuz mu? E-posta koduyla giriş yapın, sonra Hesap ve gizlilik bölümünden bir şifre belirleyin.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 iPhone için ipucu: Önce uygulamayı ana ekrana ekleyin (Paylaş → Ana Ekrana Ekle), sonra simgeden giriş yapın. Simgenin Safari'den ayrı, kendi girişi vardır.", "Set a password": "Şifre belirle", "Change password": "Şifreyi değiştir", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Daha hızlı giriş — telefonunuz şifreyi hatırlar ve Face ID ya da parmak izinizle doldurur", "New password": "Yeni şifre", "At least 8 characters": "En az 8 karakter", "Show": "Göster", "Hide": "Gizle", "Save password": "Şifreyi kaydet", "Saving…": "Kaydediliyor…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Telefonunuz şifreyi kaydetmeyi önerdiğinde Kaydet'e dokunun. Bir dahaki sefere Face ID ya da parmak izinizle doldurur.", "Password saved. You can now also sign in with your email and password.": "Şifre kaydedildi. Artık e-posta adresiniz ve şifrenizle de giriş yapabilirsiniz.", "Wrong email or password. No password yet? Use an email code.": "E-posta veya şifre yanlış. Henüz şifreniz yok mu? E-posta kodu kullanın.", "Use at least 8 characters.": "En az 8 karakter kullanın.", "That's already your password.": "Bu zaten sizin şifreniz.", "Your password": "Şifreniz"}}))Object.assign(I18N[l],o);
 const I18N_MISSING=new Set();try{window.__i18nMissing=I18N_MISSING}catch{}
@@ -3239,7 +3269,7 @@ function MembersView({cal,role,session,assignees,syncStatus,lastSync,members,onR
           {Object.values(assignees).filter(a=>a.id!=="none").map(a=>(
             <label key={a.id} className="filter-check" style={{borderColor:selected[a.id]?a.fg:"var(--border)"}}>
               <input type="checkbox" checked={!!selected[a.id]} onChange={()=>setSelected(p=>({...p,[a.id]:!p[a.id]}))}/>
-              <span style={{color:a.fg}}>{a.label}</span>
+              <span style={{color:a.fg}}><PName a={a}/></span>
             </label>
           ))}
           <label className="filter-check" style={{borderColor:selected.appointments?"var(--accent)":"var(--border)"}}>
@@ -3716,7 +3746,7 @@ function App(){
       )}
       {DEMO&&<DemoBar/>}
       <footer style={{textAlign:"center",marginTop:20,fontSize:".7rem",color:"var(--text-light)"}}>
-        {DEMO?"Demo mode · nothing leaves this device":"Signed in as "+session.user.email} · Together Apart v9.2
+        {DEMO?"Demo mode · nothing leaves this device":"Signed in as "+session.user.email} · Together Apart v9.3
       </footer>
     </div>
   );
