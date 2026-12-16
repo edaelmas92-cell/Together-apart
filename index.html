@@ -200,7 +200,8 @@ button{font-family:'DM Sans',sans-serif}
 .icon-pick-row{display:flex;gap:5px;flex-wrap:wrap}
 .icon-none{font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;color:var(--text-muted)}
 .color-pick{width:34px;height:34px;border-radius:50%;border:2px solid;cursor:pointer;flex-shrink:0;padding:0}
-.color-pop{right:0;left:auto;grid-template-columns:repeat(4,36px)!important;gap:8px!important}
+.color-pop{grid-template-columns:repeat(5,36px)!important;gap:8px!important}
+.icon-pop{z-index:700}
 .color-opt{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.12);cursor:pointer;font-weight:700;font-size:.9rem;padding:0}
 .color-opt.sel{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--accent)}
 .tbl-lock{width:28px;text-align:center;font-size:.8rem;opacity:.5;flex-shrink:0}
@@ -1598,16 +1599,27 @@ function TemplateEditor({timeBlocks,assignees,weekTemplate,setWeekTemplate,year,
 /* ═══════════════════════════════════════════════
    TIME BLOCKS EDITOR
 ═══════════════════════════════════════════════ */
+// v9.3: place a small popup fully on screen (below the button, or above it when there's no room)
+function popPos(btn,w,h){
+  try{const r=btn.getBoundingClientRect();const vw=window.innerWidth,vh=window.innerHeight;
+    let left=Math.min(Math.max(8,r.left),vw-w-8);
+    let top=r.bottom+6;if(top+h>vh-8)top=Math.max(8,r.top-h-6);
+    return{position:"fixed",top,left,right:"auto"};
+  }catch{return{}}
+}
 function IconPicker({value,onChange,options,noneLabel}){
   const opts=options||BLOCK_ICONS_OPTS;
   const [open,setOpen]=useState(false);
   const ref=useRef(null);
+  const btn=useRef(null);
+  const [pos,setPos]=useState({});
   useOutsideClick(ref,()=>setOpen(false));
+  function toggle(){const n=opts.length+(noneLabel!=null?1:0);setPos(popPos(btn.current,6*32+5*4+16,Math.ceil(n/6)*36+16));setOpen(o=>!o)}
   return(
     <div className="icon-pop-wrap" ref={ref}>
-      <button type="button" className="icon-pick" title="Change icon" onClick={()=>setOpen(o=>!o)}>{value||<span className="icon-none">{noneLabel||"·"}</span>}</button>
+      <button ref={btn} type="button" className="icon-pick" title="Change icon" onClick={toggle}>{value||<span className="icon-none">{noneLabel||"·"}</span>}</button>
       {open&&(
-        <div className="icon-pop">
+        <div className="icon-pop" style={pos}>
           {noneLabel!=null&&<div className={`icon-opt${!value?" sel":""}`} title="No icon (show first letter)" onClick={()=>{onChange("");setOpen(false)}}><span className="icon-none">{noneLabel}</span></div>}
           {opts.map(ic=>(
             <div key={ic} className={`icon-opt${ic===value?" sel":""}`} onClick={()=>{onChange(ic);setOpen(false)}}>{ic}</div>
@@ -1682,13 +1694,16 @@ function TimeBlocksEditor({timeBlocks,setTimeBlocks,notify}){
 function ColorPicker({value,onChange}){
   const [open,setOpen]=useState(false);
   const ref=useRef(null);
+  const btn=useRef(null);
+  const [pos,setPos]=useState({});
   useOutsideClick(ref,()=>setOpen(false));
   const cols=personColors();
+  function toggle(){setPos(popPos(btn.current,5*36+4*8+16,Math.ceil(cols.length/5)*44+16));setOpen(o=>!o)}
   return(
     <div className="icon-pop-wrap" ref={ref}>
-      <button type="button" className="color-pick" title="Change colour" aria-label="Change colour" style={{background:value.bg,borderColor:value.fg+"55"}} onClick={()=>setOpen(o=>!o)}/>
+      <button ref={btn} type="button" className="color-pick" title="Change colour" aria-label="Change colour" style={{background:value.bg,borderColor:value.fg+"55"}} onClick={toggle}/>
       {open&&(
-        <div className="icon-pop color-pop">
+        <div className="icon-pop color-pop" style={pos}>
           {cols.map(c=>(
             <button type="button" key={c.bg} className={`color-opt${String(c.bg).toLowerCase()===String(value.bg).toLowerCase()?" sel":""}`} style={{background:c.bg,color:c.fg}} onClick={()=>{onChange(c);setOpen(false)}}>{String(c.bg).toLowerCase()===String(value.bg).toLowerCase()?"✓":""}</button>
           ))}
