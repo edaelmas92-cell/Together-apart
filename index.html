@@ -499,6 +499,9 @@ button{font-family:'DM Sans',sans-serif}
 .v9-box{background:var(--accent-light);border-radius:var(--r-md);padding:10px 12px;font-size:.82rem;line-height:1.45;margin-top:10px}
 .v9-box.warn{background:#fdecea;color:#7a1c14}
 .btn-danger{background:#b3261e;color:#fff}
+.signin-tabs{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:3px;margin-bottom:12px}
+.signin-tabs button{flex:1;border:none;background:none;border-radius:99px;padding:8px 10px;min-height:38px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:var(--text-muted);cursor:pointer}
+.signin-tabs button.on{background:var(--accent);color:#fff}
 .code-input{letter-spacing:.4em;text-align:center;font-size:1.3rem;font-weight:700}
 .auth-ok{font-size:.8rem;background:var(--accent-light);color:var(--accent);border-radius:var(--r-md);padding:8px 10px;margin-bottom:10px}
 /* ── v9.1: logo on home, clearer holidays ── */
@@ -2026,6 +2029,8 @@ function detectLang(){
   return"en";
 }
 let CUR_LANG=detectLang();
+// v9.2: password sign-in strings
+for(const [l,o] of Object.entries({"nl": {"Email code": "Code per e-mail", "Password": "Wachtwoord", "Sign in": "Aanmelden", "Signing in…": "Aanmelden…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Nog geen wachtwoord, of vergeten? Meld je aan met een code per e-mail en stel er daarna een in bij Account & privacy.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 Tip voor iPhone: zet de app eerst op je beginscherm (Deel → Zet op beginscherm) en meld je daarna aan via het icoon. Het icoon heeft een eigen aanmelding, los van Safari.", "Set a password": "Wachtwoord instellen", "Change password": "Wachtwoord wijzigen", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Sneller aanmelden — je telefoon onthoudt het en vult het in met Face ID of je vingerafdruk", "New password": "Nieuw wachtwoord", "At least 8 characters": "Minstens 8 tekens", "Show": "Tonen", "Hide": "Verbergen", "Save password": "Wachtwoord opslaan", "Saving…": "Opslaan…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Vraagt je telefoon of hij het wachtwoord mag bewaren, tik dan op Bewaar. De volgende keer vult hij het in met Face ID of je vingerafdruk.", "Password saved. You can now also sign in with your email and password.": "Wachtwoord opgeslagen. Je kunt je nu ook aanmelden met je e-mailadres en wachtwoord.", "Wrong email or password. No password yet? Use an email code.": "Verkeerd e-mailadres of wachtwoord. Nog geen wachtwoord? Gebruik een code per e-mail.", "Use at least 8 characters.": "Gebruik minstens 8 tekens.", "That's already your password.": "Dat is al je wachtwoord.", "Your password": "Je wachtwoord"}, "fr": {"Email code": "Code par e-mail", "Password": "Mot de passe", "Sign in": "Se connecter", "Signing in…": "Connexion…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Pas encore de mot de passe, ou oublié ? Connectez-vous avec un code par e-mail, puis définissez-en un dans Compte et confidentialité.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 Astuce pour iPhone : ajoutez d'abord l'app à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis connectez-vous depuis l'icône. L'icône a sa propre connexion, distincte de Safari.", "Set a password": "Définir un mot de passe", "Change password": "Changer le mot de passe", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Connexion plus rapide — votre téléphone le retient et le remplit avec Face ID ou votre empreinte", "New password": "Nouveau mot de passe", "At least 8 characters": "Au moins 8 caractères", "Show": "Afficher", "Hide": "Masquer", "Save password": "Enregistrer le mot de passe", "Saving…": "Enregistrement…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Quand votre téléphone propose d'enregistrer le mot de passe, touchez Enregistrer. La prochaine fois, il le remplit avec Face ID ou votre empreinte.", "Password saved. You can now also sign in with your email and password.": "Mot de passe enregistré. Vous pouvez maintenant aussi vous connecter avec votre e-mail et votre mot de passe.", "Wrong email or password. No password yet? Use an email code.": "E-mail ou mot de passe incorrect. Pas encore de mot de passe ? Utilisez un code par e-mail.", "Use at least 8 characters.": "Utilisez au moins 8 caractères.", "That's already your password.": "C'est déjà votre mot de passe.", "Your password": "Votre mot de passe"}, "de": {"Email code": "Code per E-Mail", "Password": "Passwort", "Sign in": "Anmelden", "Signing in…": "Anmelden…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Noch kein Passwort oder vergessen? Melde dich mit einem Code per E-Mail an und lege dann unter Konto & Datenschutz eines fest.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 Tipp fürs iPhone: Füge die App zuerst zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm) und melde dich dann über das Symbol an. Das Symbol hat eine eigene Anmeldung, getrennt von Safari.", "Set a password": "Passwort festlegen", "Change password": "Passwort ändern", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Schneller anmelden — dein Handy merkt es sich und füllt es mit Face ID oder Fingerabdruck aus", "New password": "Neues Passwort", "At least 8 characters": "Mindestens 8 Zeichen", "Show": "Anzeigen", "Hide": "Verbergen", "Save password": "Passwort speichern", "Saving…": "Speichern…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Wenn dein Handy fragt, ob das Passwort gesichert werden soll, tippe auf Sichern. Beim nächsten Mal füllt es das Passwort mit Face ID oder Fingerabdruck aus.", "Password saved. You can now also sign in with your email and password.": "Passwort gespeichert. Du kannst dich jetzt auch mit E-Mail und Passwort anmelden.", "Wrong email or password. No password yet? Use an email code.": "Falsche E-Mail oder falsches Passwort. Noch kein Passwort? Nutze einen Code per E-Mail.", "Use at least 8 characters.": "Verwende mindestens 8 Zeichen.", "That's already your password.": "Das ist bereits dein Passwort.", "Your password": "Dein Passwort"}, "tr": {"Email code": "E-posta kodu", "Password": "Şifre", "Sign in": "Giriş yap", "Signing in…": "Giriş yapılıyor…", "No password yet, or forgot it? Sign in with an email code, then set one under Account & privacy.": "Henüz şifreniz yok mu, ya da unuttunuz mu? E-posta koduyla giriş yapın, sonra Hesap ve gizlilik bölümünden bir şifre belirleyin.", "📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.": "📲 iPhone için ipucu: Önce uygulamayı ana ekrana ekleyin (Paylaş → Ana Ekrana Ekle), sonra simgeden giriş yapın. Simgenin Safari'den ayrı, kendi girişi vardır.", "Set a password": "Şifre belirle", "Change password": "Şifreyi değiştir", "Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint": "Daha hızlı giriş — telefonunuz şifreyi hatırlar ve Face ID ya da parmak izinizle doldurur", "New password": "Yeni şifre", "At least 8 characters": "En az 8 karakter", "Show": "Göster", "Hide": "Gizle", "Save password": "Şifreyi kaydet", "Saving…": "Kaydediliyor…", "When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.": "Telefonunuz şifreyi kaydetmeyi önerdiğinde Kaydet'e dokunun. Bir dahaki sefere Face ID ya da parmak izinizle doldurur.", "Password saved. You can now also sign in with your email and password.": "Şifre kaydedildi. Artık e-posta adresiniz ve şifrenizle de giriş yapabilirsiniz.", "Wrong email or password. No password yet? Use an email code.": "E-posta veya şifre yanlış. Henüz şifreniz yok mu? E-posta kodu kullanın.", "Use at least 8 characters.": "En az 8 karakter kullanın.", "That's already your password.": "Bu zaten sizin şifreniz.", "Your password": "Şifreniz"}}))Object.assign(I18N[l],o);
 const I18N_MISSING=new Set();try{window.__i18nMissing=I18N_MISSING}catch{}
 let I18N_TEMPLATES=null;
 function buildTemplates(){
@@ -2367,7 +2372,15 @@ function demoReset(){
   demoClearDeviceCaches();
   demoSwitchUser(null);
 }
-const sbClient=DEMO?createDemoClient():supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const sbClient=DEMO?createDemoClient():supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
+// v9.2: ask the browser not to clear this app's storage (keeps you signed in on the home-screen app)
+try{if(!DEMO&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}
+// v9.2: when the app comes back to the front, refresh the sign-in right away
+try{if(!DEMO)document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){try{sbClient.auth.startAutoRefresh()}catch{}}else{try{sbClient.auth.stopAutoRefresh()}catch{}}})}catch{}
+function isIOS(){try{return/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}catch{return false}}
+function isStandalone(){try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch{return false}}
 const DEVICE_ID=(()=>{
   // In demo mode every tab is a different "device", so changes from another tab are picked up.
   const store=DEMO?sessionStorage:localStorage;
@@ -2674,6 +2687,9 @@ function friendlyError(e){
   if(/fetch|network|load failed|timeout/i.test(m)||!navigator.onLine)return"Can't reach the server right now. Check your connection and try again.";
   if(/recent sign-in required/i.test(m))return"For your safety, confirm with a new code first.";
   if(/signups not allowed|user not found/i.test(m))return"We couldn't find an account with this email.";
+  if(/invalid login credentials/i.test(m))return"Wrong email or password. No password yet? Use an email code.";
+  if(/password should be at least|weak password|weak_password/i.test(m))return"Use at least 8 characters.";
+  if(/different from the old password|same_password/i.test(m))return"That's already your password.";
   if(/invalid code/i.test(m))return"That code doesn't match any schedule. Check it with the person who shared it.";
   if(/expired|invalid/i.test(m))return"That code isn't right or has expired — request a new email.";
   return m||"Something went wrong.";
@@ -2687,7 +2703,7 @@ function copyText(t,done){
 /* ═══════════════════════════════════════════════
    v9: ACCOUNT & PRIVACY
 ═══════════════════════════════════════════════ */
-const KEEP_LOCAL=["ta_lang","ta_device_id"];
+const KEEP_LOCAL=["ta_lang","ta_device_id","ta_signin_mode"];
 function wipeLocalData(){
   if(DEMO)return;
   try{
@@ -2721,6 +2737,8 @@ function AccountSection({session,onLang,onResetFeed,hasFeed}){
   const [err,setErr]=useState("");
   const [msg,setMsg]=useState("");
   const [showDelete,setShowDelete]=useState(false);
+  const [showPw,setShowPw]=useState(false);
+  const hasPw=!!(session.user.user_metadata&&session.user.user_metadata.has_password);
   async function act(k,fn,okMsg){
     setBusy(k);setErr("");setMsg("");
     try{await fn();if(okMsg)setMsg(okMsg)}catch(e){setErr(friendlyError(e))}finally{setBusy("")}
@@ -2734,6 +2752,7 @@ function AccountSection({session,onLang,onResetFeed,hasFeed}){
         <LangPicker onChange={l=>{onLang&&onLang(l);syncLangToAccount(session)}}/>
       </div>
       <div className="acct-list">
+        {!DEMO&&<button type="button" className="acct-row" onClick={()=>{setMsg("");setShowPw(true)}}><b>{hasPw?"Change password":"Set a password"}</b><span>Sign in faster next time — your phone can remember it and fill it in with Face ID or your fingerprint</span></button>}
         <button type="button" className="acct-row" onClick={()=>signOutAndWipe("local")}><b>Sign out</b><span>Also removes the schedule from this device</span></button>
         <button type="button" className="acct-row" onClick={()=>signOutAndWipe("global")}><b>Sign out on all devices</b><span>Lost a phone? Use this</span></button>
         {hasFeed&&<button type="button" className="acct-row" disabled={!!busy} onClick={()=>{if(confirm(tr("Reset your calendar link? Calendars that use the old link stop updating. You then add the new link again.")))act("feed",onResetFeed,tr("New calendar link created — the old one no longer works"))}}><b>Reset my calendar link</b><span>The old link stops working right away</span></button>}
@@ -2744,6 +2763,44 @@ function AccountSection({session,onLang,onResetFeed,hasFeed}){
       {msg&&<div className="auth-ok" style={{marginTop:10,marginBottom:0}}>{msg}</div>}
       {err&&<div className="auth-err">{err}</div>}
       {showDelete&&<DeleteAccountModal session={session} onClose={()=>setShowDelete(false)}/>}
+      {showPw&&<PasswordModal session={session} hasPw={hasPw} onClose={()=>setShowPw(false)} onDone={()=>{setShowPw(false);setMsg(tr("Password saved. You can now also sign in with your email and password."))}}/>}
+    </div>
+  );
+}
+function PasswordModal({session,hasPw,onClose,onDone}){
+  const [pw,setPw]=useState("");
+  const [show,setShow]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+  async function save(e){
+    e.preventDefault();
+    if(busy)return;
+    if(pw.length<8){setErr(tr("Use at least 8 characters."));return}
+    setBusy(true);setErr("");
+    try{
+      const{error}=await sbClient.auth.updateUser({password:pw,data:{has_password:true}});
+      if(error)throw error;
+      onDone();
+    }catch(e){setErr(friendlyError(e));setBusy(false)}
+  }
+  return(
+    <div className="appt-modal-backdrop" onClick={busy?undefined:onClose}>
+      <div className="appt-modal v9-modal" onClick={e=>e.stopPropagation()} role="dialog" aria-labelledby="pw-title">
+        <h3 id="pw-title">{hasPw?"Change password":"Set a password"}</h3>
+        <form onSubmit={save} style={{marginTop:8}}>
+          <input type="email" name="email" autoComplete="username" value={session.user.email} readOnly style={{display:"none"}}/>
+          <div style={{display:"flex",gap:6,alignItems:"center"}}>
+            <input className="auth-input" style={{marginBottom:0,flex:1}} type={show?"text":"password"} name="new-password" autoComplete="new-password" placeholder="At least 8 characters" aria-label="New password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
+            <button type="button" className="btn btn-ghost btn-xs" onClick={()=>setShow(v=>!v)}>{show?"Hide":"Show"}</button>
+          </div>
+          <div className="v9-box">When your phone asks to save the password, tap Save. Next time it fills it in with Face ID or your fingerprint.</div>
+          <div style={{display:"flex",gap:8,marginTop:14,flexWrap:"wrap"}}>
+            <button className="btn btn-accent" disabled={busy||!pw}>{busy?"Saving…":"Save password"}</button>
+            <button type="button" className="btn btn-ghost" disabled={busy} onClick={onClose}>Cancel</button>
+          </div>
+        </form>
+        {err&&<div className="auth-err">{err}</div>}
+      </div>
     </div>
   );
 }
@@ -2845,6 +2902,10 @@ function SignInView(){
   const [email,setEmail]=useState("");
   const [code,setCode]=useState("");
   const [stage,setStage]=useState("email");
+  const [mode,setModeRaw]=useState(()=>{try{return localStorage.getItem("ta_signin_mode")==="password"?"password":"code"}catch{return"code"}});
+  const [pw,setPw]=useState("");
+  function setMode(m){setModeRaw(m);setErr("");setStage("email");setCode("");try{localStorage.setItem("ta_signin_mode",m)}catch{}}
+  const showIosTip=isIOS()&&!isStandalone();
   const invite=readInvite();
   const [busy,setBusy]=useState(false);
   const [err,setErr]=useState("");
@@ -2860,6 +2921,16 @@ function SignInView(){
       });
       if(error)throw error;
       setStage("sent");
+    }catch(e){setErr(friendlyError(e))}
+    finally{setBusy(false)}
+  }
+  async function signInPw(e){
+    e.preventDefault();
+    if(!email.trim()||!pw||busy)return;
+    setBusy(true);setErr("");
+    try{
+      const{error}=await sbClient.auth.signInWithPassword({email:email.trim().toLowerCase(),password:pw});
+      if(error)throw error;
     }catch(e){setErr(friendlyError(e))}
     finally{setBusy(false)}
   }
@@ -2880,7 +2951,21 @@ function SignInView(){
         <div className="auth-title">Together Apart</div>
         {deleted&&<div className="auth-ok">Your account has been deleted. Take care!</div>}
         {invite&&<div className="auth-invite">💌 You've been invited to a family schedule. Sign in with your email to accept.</div>}
-        {stage==="email"?(
+        {showIosTip&&<div className="auth-note" style={{background:"var(--accent-light)",borderRadius:"var(--r-md)",padding:"8px 10px",marginTop:0,marginBottom:10,textAlign:"left"}}>📲 Tip for iPhone: first add this app to your Home Screen (Share → Add to Home Screen), then sign in from the icon. The icon keeps its own sign-in, separate from Safari.</div>}
+        <div className="signin-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={mode==="code"} className={mode==="code"?"on":""} onClick={()=>setMode("code")}>Email code</button>
+          <button type="button" role="tab" aria-selected={mode==="password"} className={mode==="password"?"on":""} onClick={()=>setMode("password")}>Password</button>
+        </div>
+        {mode==="password"?(
+          <>
+            <form onSubmit={signInPw}>
+              <input className="auth-input" type="email" name="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)}/>
+              <input className="auth-input" type="password" name="password" autoComplete="current-password" placeholder="Your password" value={pw} onChange={e=>setPw(e.target.value)}/>
+              <button className="btn btn-accent" style={{width:"100%",justifyContent:"center"}} disabled={busy||!email.trim()||!pw}>{busy?"Signing in…":"Sign in"}</button>
+            </form>
+            <div className="auth-note">No password yet, or forgot it? Sign in with an email code, then set one under Account &amp; privacy.</div>
+          </>
+        ):stage==="email"?(
           <>
             <div className="auth-sub">Sign in or create an account with your email. Your schedule is only visible to the people you allow.</div>
             <form onSubmit={sendLink}>
@@ -2903,7 +2988,7 @@ function SignInView(){
           </>
         )}
         {err&&<div className="auth-err">{err}</div>}
-        <div className="auth-note">No password needed. You confirm your email once — after that you stay signed in on this device.</div>
+        {mode==="code"&&<div className="auth-note">No password needed. You confirm your email once — after that you stay signed in on this device.</div>}
         <div className="auth-or"><span>or</span></div>
         <button type="button" className="btn btn-ghost" style={{width:"100%",justifyContent:"center"}} onClick={()=>{location.href=location.pathname+"?demo"}}>🧪 Try it without an account (demo)</button>
         <div className="auth-note" style={{marginTop:6}}>The demo keeps everything on this device. Nothing is shared.</div>
@@ -3631,7 +3716,7 @@ function App(){
       )}
       {DEMO&&<DemoBar/>}
       <footer style={{textAlign:"center",marginTop:20,fontSize:".7rem",color:"var(--text-light)"}}>
-        {DEMO?"Demo mode · nothing leaves this device":"Signed in as "+session.user.email} · Together Apart v9.1
+        {DEMO?"Demo mode · nothing leaves this device":"Signed in as "+session.user.email} · Together Apart v9.2
       </footer>
     </div>
   );
